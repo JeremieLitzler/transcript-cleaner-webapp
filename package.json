@@ -2,18 +2,16 @@
   "name": "transcript-cleaner-webapp",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
-    "start": "npm run dev",
-    "dev": "npm run dev --workspace @transcript-cleaner/web",
-    "build": "npm run build --workspaces --if-present",
-    "preview": "npm run build --workspace @transcript-cleaner/web && npm run preview --workspace @transcript-cleaner/web",
+    "start": "pnpm run dev",
+    "dev": "pnpm --filter @transcript-cleaner/web run dev",
+    "build": "pnpm -r --if-present run build",
+    "preview": "pnpm --filter @transcript-cleaner/web run build && pnpm --filter @transcript-cleaner/web run preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "check": "npm run typecheck && npm test"
+    "typecheck": "pnpm -r --if-present run typecheck",
+    "check": "pnpm run typecheck && pnpm test"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",

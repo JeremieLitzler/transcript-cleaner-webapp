@@ -6,10 +6,10 @@
 # which is how the reference repo's `npm dependencies` would have failed here.
 version: 2
 updates:
-  # `directory: "/"` is the whole workspace, not just the root manifest: npm
-  # workspaces are declared in the root `package.json` and resolved from the
-  # single root `package-lock.json`, so this covers `packages/rules` and
-  # `packages/web` too.
+  # `directory: "/"` is the whole workspace, not just the root manifest: pnpm
+  # workspaces are declared in `pnpm-workspace.yaml` and resolved from the
+  # single root `pnpm-lock.yaml`, so this covers `packages/rules` and
+  # `packages/web` too. The `npm` ecosystem is the one that handles pnpm.
   #
   # `target-branch` is kept explicit even though `develop` is now the default
   # branch: dependency bumps are day-to-day work and belong on `develop`, and
