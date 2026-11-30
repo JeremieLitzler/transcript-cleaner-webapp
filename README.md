@@ -17,35 +17,35 @@ The scope is settled across five grilling rounds and the work is tracked in [iss
 
 ## Running it
 
-An npm workspace: `packages/rules` is the pipeline, with no dependencies and no UI, and `packages/web` is the Vue app that imports it. The dependency never runs the other way.
+A pnpm workspace: `packages/rules` is the pipeline, with no dependencies and no UI, and `packages/web` is the Vue app that imports it. The dependency never runs the other way.
 
 ```bash
-npm install
+pnpm install
 ```
 
 **Run the app**
 
-| Command           | What it does                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `npm start`       | The app in dev mode, with hot reload, on <http://localhost:5173>. Alias of `npm run dev`.        |
-| `npm run dev`     | The same thing, named the way Vite names it.                                                     |
-| `npm run preview` | Builds for production and serves the result on <http://localhost:4173>. What Netlify will serve. |
-| `npm run build`   | Builds every package that has a build. Output in `packages/web/dist/`.                           |
+| Command            | What it does                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `pnpm start`       | The app in dev mode, with hot reload, on <http://localhost:5173>. Alias of `pnpm run dev`.       |
+| `pnpm run dev`     | The same thing, named the way Vite names it.                                                     |
+| `pnpm run preview` | Builds for production and serves the result on <http://localhost:4173>. What Netlify will serve. |
+| `pnpm run build`   | Builds every package that has a build. Output in `packages/web/dist/`.                           |
 
 In dev the app imports `packages/rules` **from source**, so a change to a rule reloads the page without a build step.
 
 **Run the tests**
 
-| Command              | What it does                                                  |
-| -------------------- | ------------------------------------------------------------- |
-| `npm test`           | The whole suite, once.                                        |
-| `npm run test:watch` | The same suite, re-running on save.                           |
-| `npm run typecheck`  | Both packages, `tsc` for the rules and `vue-tsc` for the app. |
-| `npm run check`      | Typecheck then test — what to run before pushing.             |
+| Command               | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `pnpm test`           | The whole suite, once.                                        |
+| `pnpm run test:watch` | The same suite, re-running on save.                           |
+| `pnpm run typecheck`  | Both packages, `tsc` for the rules and `vue-tsc` for the app. |
+| `pnpm run check`      | Typecheck then test — what to run before pushing.             |
 
-`npm test` runs two projects: the `rules` suite, whose fixtures it reads straight out of `packages/rules/tests/`, and the `web` suite in `packages/web/tests/`. The hand-written examples are parsed from markdown at run time, so a case is added by writing it in the markdown and nowhere else.
+`pnpm test` runs two projects: the `rules` suite, whose fixtures it reads straight out of `packages/rules/tests/`, and the `web` suite in `packages/web/tests/`. The hand-written examples are parsed from markdown at run time, so a case is added by writing it in the markdown and nowhere else.
 
-**Working inside a package.** Each package owns its own `vitest.config.ts` and carries the same four commands, so `cd packages/rules && npm test` runs exactly the tests that live there, and the same holds in `packages/web`. The root runner aggregates each package's config rather than holding a glob of its own, which is why they agree by construction rather than by being kept in step — and why a package without a config contributes nothing at all.
+**Working inside a package.** Each package owns its own `vitest.config.ts` and carries the same four commands, so `cd packages/rules && pnpm test` runs exactly the tests that live there, and the same holds in `packages/web`. The root runner aggregates each package's config rather than holding a glob of its own, which is why they agree by construction rather than by being kept in step — and why a package without a config contributes nothing at all.
 
 ## Branches, CI and releases
 
@@ -61,13 +61,13 @@ flowchart LR
   pub --> site["deploy-site: Netlify build hook"]
 ```
 
-Every pull request into `develop` runs [`pr-build.yml`](.github/workflows/pr-build.yml): `npm ci`, `npm audit signatures`, `npm run check`, `npm run build`. It runs `check` rather than `test` because `npm run build` only typechecks `packages/web` — `packages/rules` has no build step, so its `tsc --noEmit` would otherwise never run in CI. Running `npm run check` locally before pushing therefore reproduces the whole gate.
+Every pull request into `develop` runs [`pr-build.yml`](.github/workflows/pr-build.yml): `pnpm install --frozen-lockfile`, `pnpm audit signatures`, `pnpm run check`, `pnpm run build`. It runs `check` rather than `test` because `pnpm run build` only typechecks `packages/web` — `packages/rules` has no build step, so its `tsc --noEmit` would otherwise never run in CI. Running `pnpm run check` locally before pushing therefore reproduces the whole gate.
 
 Releases come from conventional commits, read by `release.sh`, downloaded at a pinned SHA of [semantic-release-script](https://github.com/JeremieLitzler/semantic-release-script). Every push to `develop` runs [`release.yml`](.github/workflows/release.yml) in preview — a dry run that writes the version and notes a release would produce to the run summary. Pushing a `release/<date>` branch runs it for real: it tags that commit and publishes the GitHub release. Because the branch carries `develop`'s commits unchanged, the tag lands on a commit `develop` already has, so `git describe` on `develop` always sees the latest release. Commit subjects matter: `feat:` bumps the minor, `fix:` the patch, a `!` or a `BREAKING CHANGE:` footer the major, and anything else rides along without moving the number.
 
 Deploy previews come from Netlify's Git integration, one per pull request. Production is built only by the Netlify build hook, which the `deploy-site` job of `release.yml` calls (its other jobs are `preview`, `guard`, `check`, `build` and `publish`) after a release is cut; [`netlify.toml`](netlify.toml) holds the build contract and skips any production build the hook did not start.
 
-Dependabot opens weekly pull requests against `develop` for both the npm workspace and the action pins in `.github/workflows/`.
+Dependabot opens weekly pull requests against `develop` for both the pnpm workspace and the action pins in `.github/workflows/`.
 
 ## Where things are
 
